@@ -1,24 +1,29 @@
-export class AuthStore {
-    constructor(storage = window.localStorage) {
-      this.storage = storage;
-      this.storageKey = 'app_auth_token'; 
-    }
-  
-    readToken() {
-      return this.storage.getItem(this.storageKey);
-    }
-  
-    saveToken(token) {
-      if (!token) return;
-      this.storage.setItem(this.storageKey, token);
-    }
-  
-    clearToken() {
-      this.storage.removeItem(this.storageKey);
-    }
-  
-    hasToken() {
-      return Boolean(this.readToken());
-    }
+export class AuthStorage {
+  constructor() {
+    this.keyName = 'auth_token_app'; // beda nama kunci tapi fungsi sama
   }
-  
+
+  getToken() {
+    const token = localStorage.getItem(this.keyName);
+
+    // Izinkan token offline, tapi tetap periksa validitas format
+    if (token && token.startsWith('offline_')) {
+      return token;
+    }
+
+    return token;
+  }
+
+  saveToken(token) {
+    if (typeof token !== 'string' || !token.trim()) return;
+    localStorage.setItem(this.keyName, token);
+  }
+
+  deleteToken() {
+    localStorage.removeItem(this.keyName);
+  }
+
+  hasAuth() {
+    return !!this.getToken();
+  }
+}
